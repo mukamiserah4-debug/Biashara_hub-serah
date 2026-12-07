@@ -1,0 +1,22 @@
+# Requirements Checklist
+
+- [ ] Business and owner registration
+- [ ] Session login/logout
+- [ ] Admin, owner and staff roles
+- [ ] Customer records
+- [ ] Supplier records
+- [ ] Inventory and low-stock alerts
+- [ ] Sales and sale-line records
+- [ ] Expense records
+- [ ] Payment records
+- [ ] M-Pesa STK simulation
+- [ ] Campaign records and summaries
+- [ ] Email and SMS logging
+- [ ] Performance dashboard
+- [ ] Monthly Chart.js data
+- [ ] Monthly snapshot storage
+- [ ] CSV reporting
+- [ ] Printable/PDF report workflow
+- [ ] User management
+- [ ] Tenant isolation by business_id
+- [ ] CSRF and output escaping

@@ -1,0 +1,9 @@
+vendor/
+.env
+.env.*
+config/local.php
+logs/*
+uploads/*
+!logs/.gitkeep
+!uploads/.gitkeep
+.DS_Store

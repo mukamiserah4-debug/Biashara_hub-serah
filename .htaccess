@@ -1,0 +1,11 @@
+DirectoryIndex index.php
+
+RewriteEngine On
+RewriteRule ^$ index.php [L]
+
+# Prevent directory browsing and direct SQL/config file access.
+Options -Indexes
+
+<FilesMatch "(^\.env|\.sql$|composer\.(json|lock)$)">
+  Require all denied
+</FilesMatch>

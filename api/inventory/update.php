@@ -1,0 +1,6 @@
+<?php
+declare(strict_types=1);require_once __DIR__.'/../../config/database.php';require_once __DIR__.'/../../includes/auth_check.php';require_once __DIR__.'/../../includes/validator.php';require_once __DIR__.'/../../includes/csrf.php';
+$auth=auth_check();csrf_require();$i=array_merge($_POST,read_json_body());$id=(int)($i['id']??0);$name=required_value($i,'name');if($id<1||!$name)json_error('Product ID and name are required');
+try{$pdo=db();$s=$pdo->prepare("UPDATE products SET supplier_id=:sid,name=:name,sku=:sku,category=:category,cost_price=:cost,selling_price=:sell,stock_quantity=:stock,reorder_level=:reorder,status=:status WHERE id=:id AND business_id=:bid");
+$s->execute(['sid'=>($i['supplier_id']??null)?(int)$i['supplier_id']:null,'name'=>$name,'sku'=>clean_input($i['sku']??null),'category'=>clean_input($i['category']??null),'cost'=>(float)($i['cost_price']??0),'sell'=>(float)($i['selling_price']??0),'stock'=>(int)($i['stock_quantity']??0),'reorder'=>(int)($i['reorder_level']??0),'status'=>($i['status']??'active'),'id'=>$id,'bid'=>$auth['business_id']]);
+$s->rowCount()?json_success('Product updated'):json_error('Product not found',404);}catch(PDOException $e){if($e->errorInfo[1]==1062)json_error('This SKU already exists',409);error_log($e->getMessage());json_error('Unable to update product',500);}

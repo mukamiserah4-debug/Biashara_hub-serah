@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard | BiasharaHub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { theme: { extend: { colors: { hub: { 50:'#effaf4',100:'#d9f2e5',500:'#16895b',600:'#12734d',700:'#105d40' } } } } };
+  </script>
+  <link rel="stylesheet" href="assets/css/custom.css">
+</head>
+<body>
+  <section data-page-content class="hidden">
+    <div class="mx-auto max-w-7xl">
+      <div>
+        <p class="text-sm font-semibold text-hub-600">Digital SME workspace</p>
+        <h1 class="mt-1 text-2xl font-bold text-slate-900">Dashboard</h1>
+      </div>
+      <div class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+        <article class="card-shadow rounded-xl border border-slate-200 bg-white p-5"><p class="text-sm text-slate-500">Sales growth</p><p id="kpi-sales" class="mt-2 text-2xl font-bold text-slate-900">Loading...</p></article>
+        <article class="card-shadow rounded-xl border border-slate-200 bg-white p-5"><p class="text-sm text-slate-500">Customer growth</p><p id="kpi-customers" class="mt-2 text-2xl font-bold text-slate-900">Loading...</p></article>
+        <article class="card-shadow rounded-xl border border-slate-200 bg-white p-5"><p class="text-sm text-slate-500">Profitability</p><p id="kpi-profit" class="mt-2 text-2xl font-bold text-slate-900">Loading...</p></article>
+        <article class="card-shadow rounded-xl border border-slate-200 bg-white p-5"><p class="text-sm text-slate-500">Operational efficiency</p><p id="kpi-efficiency" class="mt-2 text-2xl font-bold text-slate-900">Loading...</p></article>
+        <article class="card-shadow rounded-xl border border-slate-200 bg-white p-5"><p class="text-sm text-slate-500">Overall growth</p><p id="kpi-growth" class="mt-2 text-2xl font-bold text-slate-900">Loading...</p></article>
+      </div>
+      <div class="mt-6 grid gap-6 xl:grid-cols-2">
+        <article class="card-shadow rounded-xl border border-slate-200 bg-white p-5"><h2 class="font-bold text-slate-900">Monthly sales</h2><div class="mt-4 h-72"><canvas id="sales-chart"></canvas></div></article>
+        <article class="card-shadow rounded-xl border border-slate-200 bg-white p-5"><h2 class="font-bold text-slate-900">Profit & expenses</h2><div class="mt-4 h-72"><canvas id="performance-chart"></canvas></div></article>
+      </div>
+    </div>
+  </section>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/utils.js"></script>
+  <script src="assets/js/layout.js"></script>
+  <script src="assets/js/dashboard.js"></script>
+  <script>
+    window.addEventListener('biasharahub:authenticated', (event) => {
+      window.BiasharaHubLayout.renderLayout(event.detail);
+      window.BiasharaHubDashboard.init();
+    });
+    window.BiasharaHubAuth.guard();
+  </script>
+</body>
+</html>

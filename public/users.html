@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Users | BiasharaHub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config={theme:{extend:{colors:{hub:{100:'#d9f2e5',500:'#16895b',600:'#12734d',700:'#105d40'}}}}};
+  </script>
+  <link rel="stylesheet" href="assets/css/custom.css">
+</head>
+<body>
+  <section data-page-content class="hidden">
+    <div class="mx-auto max-w-6xl">
+      <div class="flex items-center justify-between">
+        <div><p class="text-sm font-semibold text-hub-600">Administration</p><h1 class="mt-1 text-2xl font-bold text-slate-900">Users</h1></div>
+        <button id="user-add" type="button" class="rounded-lg bg-hub-600 px-4 py-2.5 text-sm font-semibold text-white">Add staff</button>
+      </div>
+      <div class="mt-5 card-shadow overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <div class="table-scroll">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-slate-50 text-xs uppercase text-slate-500">
+              <tr><th class="px-4 py-3">Name</th><th class="px-4 py-3">Email</th><th class="px-4 py-3">Phone</th><th class="px-4 py-3">Role</th><th class="px-4 py-3">Status</th><th class="px-4 py-3">Action</th></tr>
+            </thead>
+            <tbody id="user-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/utils.js"></script>
+  <script src="assets/js/layout.js"></script>
+  <script>
+    async function loadUsers() {
+      try {
+        const data = await window.apiFetch('/users/list.php');
+        document.getElementById('user-body').innerHTML = data.items.map(user => `
+          <tr class="border-t border-slate-100">
+            <td class="px-4 py-3 font-medium">${window.BiasharaHubUtils.escapeHtml(user.name)}</td>
+            <td class="px-4 py-3">${window.BiasharaHubUtils.escapeHtml(user.email)}</td>
+            <td class="px-4 py-3">${window.BiasharaHubUtils.escapeHtml(user.phone || '-')}</td>
+            <td class="px-4 py-3">${user.role}</td>
+            <td class="px-4 py-3">${user.status}</td>
+            <td class="px-4 py-3"><button data-id="${user.id}" data-role="${user.role}" data-status="${user.status === 'active' ? 'inactive' : 'active'}" class="text-sm font-semibold text-hub-700">Toggle status</button></td>
+          </tr>`).join('');
+
+        document.querySelectorAll('#user-body [data-id]').forEach(button => {
+          button.addEventListener('click', async () => {
+            try {
+              await window.apiFetch('/users/update.php', {
+                method: 'POST',
+                body: { id: Number(button.dataset.id), status: button.dataset.status, role: button.dataset.role },
+              });
+              await loadUsers();
+            } catch (error) {
+              window.BiasharaHubUtils.showAlert(error.message);
+            }
+          });
+        });
+      } catch (error) {
+        window.BiasharaHubUtils.showAlert(error.message);
+      }
+    }
+
+    function openUserForm() {
+      document.getElementById('user-modal')?.remove();
+      document.body.insertAdjacentHTML('beforeend', `
+        <div id="user-modal" class="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/40 p-3 sm:items-center sm:p-4">
+          <form id="user-form" class="my-auto w-full max-w-md rounded-xl bg-white p-5 shadow-xl sm:p-6">
+            <div class="flex justify-between">
+              <h2 class="text-lg font-bold">Add staff account</h2>
+              <button type="button" id="user-close" class="text-2xl text-slate-400" aria-label="Close">&times;</button>
+            </div>
+            <div id="user-form-error" class="mt-4 hidden rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert"></div>
+            <div class="mt-5 grid gap-4">
+              <label class="text-sm font-semibold">Name<input name="name" required class="mt-1 w-full rounded border px-3 py-2"></label>
+              <label class="text-sm font-semibold">Email<input name="email" type="email" required class="mt-1 w-full rounded border px-3 py-2"></label>
+              <label class="text-sm font-semibold">Phone<input name="phone" class="mt-1 w-full rounded border px-3 py-2"></label>
+              <label class="text-sm font-semibold">Role<select name="role" class="mt-1 w-full rounded border px-3 py-2"><option value="staff">Staff</option><option value="owner">Owner</option><option value="admin">Admin</option></select></label>
+              <label class="text-sm font-semibold">Password<input name="password" type="password" minlength="8" required class="mt-1 w-full rounded border px-3 py-2"></label>
+            </div>
+            <button id="user-save" type="submit" class="mt-5 w-full rounded-lg bg-hub-600 px-4 py-3 font-semibold text-white">Create account</button>
+          </form>
+        </div>`);
+
+      document.getElementById('user-close').addEventListener('click', () => document.getElementById('user-modal').remove());
+      document.getElementById('user-form').addEventListener('submit', async event => {
+        event.preventDefault();
+        const button = document.getElementById('user-save');
+        const errorBox = document.getElementById('user-form-error');
+        button.disabled = true;
+        button.textContent = 'Saving...';
+        errorBox.classList.add('hidden');
+        try {
+          await window.apiFetch('/users/create.php', {
+            method: 'POST',
+            body: Object.fromEntries(new FormData(event.currentTarget).entries()),
+          });
+          document.getElementById('user-modal').remove();
+          await loadUsers();
+          window.BiasharaHubUtils.showAlert('User created.', 'success');
+        } catch (error) {
+          errorBox.textContent = error.message;
+          errorBox.classList.remove('hidden');
+        } finally {
+          if (document.getElementById('user-save')) {
+            button.disabled = false;
+            button.textContent = 'Create account';
+          }
+        }
+      });
+    }
+
+    window.addEventListener('biasharahub:authenticated', event => {
+      window.BiasharaHubLayout.renderLayout(event.detail);
+      document.getElementById('user-add').addEventListener('click', openUserForm);
+      loadUsers();
+    });
+    window.BiasharaHubAuth.guard();
+  </script>
+</body>
+</html>

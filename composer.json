@@ -1,0 +1,9 @@
+{
+  "name": "biasharahub/sme-management",
+  "description": "BiasharaHub SME digital adoption and performance system",
+  "type": "project",
+  "require": {
+    "php": ">=8.1",
+    "phpmailer/phpmailer": "^6.9"
+  }
+}

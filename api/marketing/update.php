@@ -1,0 +1,6 @@
+<?php
+declare(strict_types=1);require_once __DIR__.'/../../config/database.php';require_once __DIR__.'/../../includes/auth_check.php';require_once __DIR__.'/../../includes/validator.php';require_once __DIR__.'/../../includes/csrf.php';
+$auth=auth_check();csrf_require();$i=array_merge($_POST,read_json_body());$id=(int)($i['id']??0);$name=required_value($i,'name');if($id<1||!$name)json_error('Campaign ID and name are required');
+try{$pdo=db();$s=$pdo->prepare("UPDATE campaigns SET name=:name,platform=:platform,objective=:objective,budget=:budget,start_date=:start,end_date=:end,reach_count=:reach,leads_count=:leads,conversions_count=:conversions,revenue_generated=:revenue,status=:status WHERE id=:id AND business_id=:bid");
+$s->execute(['name'=>$name,'platform'=>$i['platform'],'objective'=>clean_input($i['objective']??null),'budget'=>(float)($i['budget']??0),'start'=>($i['start_date']??date('Y-m-d')),'end'=>($i['end_date']??date('Y-m-d')),'reach'=>(int)($i['reach_count']??0),'leads'=>(int)($i['leads_count']??0),'conversions'=>(int)($i['conversions_count']??0),'revenue'=>(float)($i['revenue_generated']??0),'status'=>($i['status']??'planned'),'id'=>$id,'bid'=>$auth['business_id']]);
+$s->rowCount()?json_success('Campaign updated'):json_error('Campaign not found',404);}catch(Throwable $e){error_log($e->getMessage());json_error('Unable to update campaign',500);}

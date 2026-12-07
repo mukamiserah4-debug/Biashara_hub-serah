@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login | BiasharaHub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { theme: { extend: { colors: { hub: { 50:'#effaf4',100:'#d9f2e5',500:'#16895b',600:'#12734d',700:'#105d40' } } } } };
+  </script>
+</head>
+<body class="min-h-screen bg-slate-100">
+  <main class="grid min-h-screen lg:grid-cols-2">
+    <section class="hidden lg:flex flex-col justify-between bg-hub-700 p-12 text-white">
+      <div>
+        <div class="flex items-center gap-3">
+          <div class="grid h-11 w-11 place-items-center rounded-xl bg-white text-xl font-bold text-hub-700">B</div>
+          <div><p class="text-xl font-bold">BiasharaHub</p><p class="text-sm text-hub-100">Digitize. Track. Grow.</p></div>
+        </div>
+      </div>
+      <div class="max-w-lg">
+        <h1 class="text-4xl font-bold leading-tight">Grow your SME with digital technology.</h1>
+        <p class="mt-5 text-lg text-hub-100">Manage records, payments, marketing and customer communication in one secure workspace.</p>
+      </div>
+      <p class="text-sm text-hub-100">Kuza Biashara Yako</p>
+    </section>
+
+    <section class="flex items-center justify-center p-6 sm:p-12">
+      <div class="w-full max-w-md rounded-2xl bg-white p-7 shadow-xl sm:p-9">
+        <div class="mb-8 lg:hidden">
+          <p class="text-2xl font-bold text-slate-900">BiasharaHub</p>
+          <p class="text-sm text-hub-600">Digitize. Track. Grow.</p>
+        </div>
+        <h2 class="text-2xl font-bold text-slate-900">Welcome back</h2>
+        <p class="mt-1 text-sm text-slate-500">Sign in to manage your business.</p>
+
+        <div id="alert" class="mt-5 hidden rounded-lg border px-4 py-3 text-sm" role="alert"></div>
+
+        <form id="login-form" class="mt-6 space-y-5" novalidate>
+          <div>
+            <label for="email" class="mb-2 block text-sm font-semibold text-slate-700">Email address</label>
+            <input id="email" name="email" type="email" autocomplete="email" required
+              class="w-full rounded-lg border border-slate-300 px-4 py-3 outline-none focus:border-hub-500 focus:ring-2 focus:ring-hub-100"
+              placeholder="owner@biasharahub.co.ke">
+          </div>
+          <div>
+            <label for="password" class="mb-2 block text-sm font-semibold text-slate-700">Password</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" required
+              class="w-full rounded-lg border border-slate-300 px-4 py-3 outline-none focus:border-hub-500 focus:ring-2 focus:ring-hub-100"
+              placeholder="Enter your password">
+          </div>
+          <button id="submit-button" type="submit"
+            class="w-full rounded-lg bg-hub-600 px-4 py-3 font-semibold text-white transition hover:bg-hub-700 disabled:cursor-not-allowed disabled:opacity-60">
+            Sign in
+          </button>
+        </form>
+        <p class="mt-6 text-center text-sm text-slate-600">
+          New business?
+          <a class="font-semibold text-hub-600 hover:text-hub-700" href="register.html">Create an account</a>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const appRoot = window.location.pathname.replace(/\/public\/.*$/, '');
+    const apiRoot = appRoot + '/api';
+
+    function showAlert(message, error = true) {
+      const alert = document.getElementById('alert');
+      alert.textContent = message;
+      alert.className = 'mt-5 rounded-lg border px-4 py-3 text-sm ' +
+        (error ? 'border-red-200 bg-red-50 text-red-700' : 'border-green-200 bg-green-50 text-green-700');
+    }
+
+    document.getElementById('login-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      if (!form.checkValidity()) {
+        showAlert('Please enter a valid email and password.');
+        return;
+      }
+
+      const button = document.getElementById('submit-button');
+      button.disabled = true;
+      button.textContent = 'Signing in...';
+
+      try {
+        const response = await fetch(apiRoot + '/auth/login.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+          credentials: 'same-origin',
+          body: new URLSearchParams({
+            email: document.getElementById('email').value,
+            password: document.getElementById('password').value
+          })
+        });
+        const result = await response.json();
+        if (!response.ok || !result.success) {
+          throw new Error(result.message || 'Login failed.');
+        }
+        localStorage.setItem('biasharahub_csrf', result.data.csrf_token);
+        window.location.href = appRoot + '/public/dashboard.html';
+      } catch (error) {
+        showAlert(error.message);
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Sign in';
+      }
+    });
+  </script>
+</body>
+</html>

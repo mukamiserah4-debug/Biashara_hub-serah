@@ -1,0 +1,7 @@
+<?php
+declare(strict_types=1);require_once __DIR__.'/../../config/database.php';require_once __DIR__.'/../../includes/auth_check.php';require_once __DIR__.'/../../includes/validator.php';require_once __DIR__.'/../../includes/csrf.php';
+$auth=auth_check();csrf_require();$i=array_merge($_POST,read_json_body());$name=required_value($i,'name');if(!$name)json_error('Product name is required');
+if(!validate_positive_decimal($i['cost_price']??0)||!validate_positive_decimal($i['selling_price']??0)||!validate_positive_int($i['stock_quantity']??0)||!validate_positive_int($i['reorder_level']??0))json_error('Invalid price or stock value');
+try{$pdo=db();$s=$pdo->prepare("INSERT INTO products (business_id,supplier_id,name,sku,category,cost_price,selling_price,stock_quantity,reorder_level,status) VALUES (:bid,:sid,:name,:sku,:category,:cost,:sell,:stock,:reorder,'active')");
+$s->execute(['bid'=>$auth['business_id'],'sid'=>($i['supplier_id']??null)?(int)$i['supplier_id']:null,'name'=>$name,'sku'=>clean_input($i['sku']??null),'category'=>clean_input($i['category']??null),'cost'=>(float)$i['cost_price'],'sell'=>(float)$i['selling_price'],'stock'=>(int)$i['stock_quantity'],'reorder'=>(int)$i['reorder_level']]);
+json_success('Product created',['id'=>(int)$pdo->lastInsertId()],201);}catch(PDOException $e){if($e->errorInfo[1]==1062)json_error('This SKU already exists',409);error_log($e->getMessage());json_error('Unable to create product',500);}

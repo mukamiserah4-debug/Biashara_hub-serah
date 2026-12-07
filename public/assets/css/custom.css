@@ -1,0 +1,12 @@
+[x-cloak]{display:none!important}
+html{scroll-behavior:smooth}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.card-shadow{box-shadow:0 8px 24px rgba(15,23,42,.06)}
+.table-scroll{overflow-x:auto}
+@media print{
+  aside,header,#menu-button,#logout-button{display:none!important}
+  #page-content{margin:0!important;padding:0!important}
+  .lg\:ml-64{margin-left:0!important}
+}
+#user-modal{display:flex!important;align-items:flex-start!important;justify-content:center!important;overflow-y:auto!important}
+#user-modal>form{max-height:calc(100vh - 1.5rem);max-height:calc(100dvh - 1.5rem);overflow-y:auto}

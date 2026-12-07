@@ -1,0 +1,8 @@
+<?php
+declare(strict_types=1);require_once __DIR__.'/../../config/database.php';require_once __DIR__.'/../../includes/auth_check.php';require_once __DIR__.'/../../includes/validator.php';require_once __DIR__.'/../../includes/csrf.php';
+$auth=auth_check();csrf_require();$i=array_merge($_POST,read_json_body());$name=required_value($i,'name');if(!$name)json_error('Campaign name is required');
+$platform=validate_enum($i['platform']??'',['facebook','instagram','whatsapp','tiktok','google','sms','email','other'])?$i['platform']:null;if(!$platform)json_error('Select a valid campaign platform');
+$status=validate_enum($i['status']??'planned',['planned','active','completed','cancelled'])?$i['status']:'planned';
+try{$pdo=db();$s=$pdo->prepare("INSERT INTO campaigns (business_id,created_by,name,platform,objective,budget,start_date,end_date,reach_count,leads_count,conversions_count,revenue_generated,status) VALUES (:bid,:uid,:name,:platform,:objective,:budget,:start,:end,:reach,:leads,:conversions,:revenue,:status)");
+$s->execute(['bid'=>$auth['business_id'],'uid'=>$auth['id'],'name'=>$name,'platform'=>$platform,'objective'=>clean_input($i['objective']??null),'budget'=>(float)($i['budget']??0),'start'=>required_value($i,'start_date')??date('Y-m-d'),'end'=>required_value($i,'end_date')??date('Y-m-d'),'reach'=>(int)($i['reach_count']??0),'leads'=>(int)($i['leads_count']??0),'conversions'=>(int)($i['conversions_count']??0),'revenue'=>(float)($i['revenue_generated']??0),'status'=>$status]);
+json_success('Campaign created',['id'=>(int)$pdo->lastInsertId()],201);}catch(Throwable $e){error_log($e->getMessage());json_error('Unable to create campaign',500);}
